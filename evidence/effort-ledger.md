@@ -14,3 +14,4 @@
 | # | Stage | Task | Model | Effort | Why this model/effort | Outcome | What I corrected |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Pivot and setup | Close Gatepass and set up BoardClear. | | | | Closed PR #1 without merging, archived Gatepass and preserved its evidence in the new repository. | |
+| 2 | Understand | Measure board occlusion and investigate spoken context. | | | | [Three licensed clips, 900 observations, eight tests and six reproducible figures](01-understand.md#measured-problem). | Excluded slide cuts, separated panning footage from fixed views and corrected JSON export. |
