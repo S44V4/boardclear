@@ -1,0 +1,38 @@
+[project]
+name = "boardclear"
+version = "0.0.0"
+requires-python = "==3.11.18"
+dependencies = []
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["packages/boardclear_core", "services/worker"]
+
+[dependency-groups]
+dev = [
+    "mypy>=1.18,<3",
+    "pytest>=8.4,<10",
+    "ruff>=0.14,<1",
+]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+explicit_package_bases = true
+files = ["."]
+exclude = ["^(apps|research|outputs|data|artifacts|node_modules)/"]
+mypy_path = ["packages/boardclear_core/src", "services/worker/src"]
+
+[tool.pytest.ini_options]
+testpaths = ["packages/boardclear_core/tests", "services/worker/tests", "tests"]
+pythonpath = ["packages/boardclear_core/src", "services/worker/src"]
+addopts = "--strict-markers --import-mode=importlib"

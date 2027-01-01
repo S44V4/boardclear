@@ -32,3 +32,11 @@ An [IIT Madras programme overview](https://acr.iitm.ac.in/wp-content/uploads/201
 - **Attribution** — Classical Physics L02 | Prof. V. Balakrishnan, IIT Madras / NPTEL | CC BY-NC-SA | [source](https://www.youtube.com/watch?v=8X1x9RLaaxc) | BoardClear analysis.
 
 The sample includes two instructors and two institutes. All three clips show chalk on green boards. No verified whiteboard example was included. An attempted Fluid Statics download failed before acquisition and contributed no data.
+
+## Public demo
+
+The noncommercial BoardClear judges' demo uses **cp02, Newtonian mechanics, 10:00–15:00**, the most heavily occluded sample. It is preprocessed and served independently of the worker. Use the [course footer](https://nptel.ac.in/courses/122106027?tab=lessons) as the license evidence and retain its unversioned CC BY-NC-SA designation.
+
+> Newtonian mechanics · Classical Physics L02 · Prof. V. Balakrishnan, IIT Madras / NPTEL · [Original lecture, 10:00–15:00](https://www.youtube.com/watch?v=8X1x9RLaaxc&t=600s) · Adapted by BoardClear · CC BY-NC-SA
+
+Display the credit and license on every slide, PDF page, timelapse and screenshot. Keep the source URL legible in offline copies and use a visible timelapse credit throughout. Identify actual changes on each export, such as rectification, presenter masking, enhanced strokes or time compression. Metadata alone is insufficient. Keep the public demo noncommercial and all media out of Git. The measured extract is silent. Any later spoken notes need separately verified audio and timestamp evidence from the same source window.

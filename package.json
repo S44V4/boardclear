@@ -1,0 +1,12 @@
+{
+  "name": "boardclear",
+  "private": true,
+  "workspaces": [
+    "apps/web"
+  ],
+  "scripts": {
+    "lint": "npm run lint --workspace @boardclear/web",
+    "typecheck": "npm run typecheck --workspace @boardclear/web",
+    "test": "npm run test --workspace @boardclear/web"
+  }
+}
