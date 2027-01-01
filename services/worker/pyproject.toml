@@ -10,3 +10,6 @@ build-backend = "uv_build"
 
 [tool.uv.sources]
 boardclear-core = { workspace = true }
+
+[project.scripts]
+boardclear-bench = "boardclear_worker.bench:main"
