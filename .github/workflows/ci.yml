@@ -35,6 +35,13 @@ jobs:
       - run: uv run --locked ruff check packages services tests benchmarks
       - run: uv run --locked mypy
       - run: uv run --locked pytest -q
+      - name: Reproduce synthetic baseline and report metrics
+        shell: pwsh
+        run: |
+          uv run --locked boardclear-bench suite --check | Tee-Object -Variable scores
+          $result = $LASTEXITCODE
+          $scores | Add-Content -Encoding utf8 -LiteralPath $env:GITHUB_STEP_SUMMARY
+          exit $result
       - uses: actions/setup-node@v6
         with:
           node-version-file: .node-version

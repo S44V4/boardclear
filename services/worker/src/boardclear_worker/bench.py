@@ -10,6 +10,7 @@ from pathlib import Path
 
 import numpy as np
 from boardclear_core.benchmark import evaluate, suite
+from boardclear_core.quality import compare
 from boardclear_core.synthetic import FPS, HEIGHT, WIDTH, Scene, generate
 from boardclear_core.timeline import DecodeError
 
@@ -151,7 +152,15 @@ def main(argv: Sequence[str] | None = None) -> int:
         "--save-clips", type=Path, help="Keep MKV and exact truth in a fresh folder"
     )
     parser.add_argument("--seed", type=int, help="Override seed for a named scene")
+    parser.add_argument(
+        "--check", action="store_true", help="Verify pinned suite scores and input hashes"
+    )
     args = parser.parse_args(argv)
+    baseline = Path("benchmarks/baselines.json")
+    if args.output.resolve() == baseline.resolve():
+        parser.error("The committed baseline is read-only")
+    if args.check and args.target != "suite":
+        parser.error("--check requires the complete suite")
     cases = [s for s in suite() if args.target in ("suite", s.surface)]
     if args.seed is not None:
         if len(cases) != 1 or args.seed < 0:
@@ -175,6 +184,21 @@ def main(argv: Sequence[str] | None = None) -> int:
             json.dumps(report(rows), indent=2, allow_nan=False) + "\n", encoding="utf-8"
         )
         print(table(rows))
+        if args.check:
+            reference = json.loads(baseline.read_text(encoding="utf-8"))
+            if reference.get("version") != VERSION:
+                raise ValueError("Wrong baseline version")
+            checks = compare(rows, reference["scenarios"])
+            print("\n| Scene | Metric | Baseline | Actual | Limit | Delta | Result |")
+            print("|---|---|---:|---:|---:|---:|---|")
+            for c in checks:
+                print(
+                    f"| {c.surface} | {c.metric} | {c.reference:.6f} | {c.value:.6f} | "
+                    f"{c.cutoff:.6f} | {c.value - c.reference:+.6f} | "
+                    f"{'PASS' if c.passed else 'FAIL'} |"
+                )
+            if not all(c.passed for c in checks):
+                return 1
     except DecodeError as exc:
         parser.error(str(exc))
     except (OSError, ValueError, subprocess.SubprocessError):
