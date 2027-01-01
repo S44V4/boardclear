@@ -10,10 +10,10 @@ permissions:
   contents: read
 
 jobs:
-  scaffold:
+  checks:
     name: Checks (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    timeout-minutes: 5
     strategy:
       fail-fast: false
       matrix:
@@ -28,6 +28,9 @@ jobs:
         with:
           version: "0.14.0"
           enable-cache: false
+      - uses: FedericoCarboni/setup-ffmpeg@36c6454b5a2348e7794ba2d82a21506605921e3d # v3
+      - run: ffmpeg -version
+      - run: ffprobe -version
       - run: uv sync --locked --all-packages
       - run: uv run --locked ruff check packages services tests benchmarks
       - run: uv run --locked mypy
