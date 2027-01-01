@@ -48,11 +48,11 @@ These defaults answer the [original questions](01-understand.md#clarifying-quest
 
 | Question | Decision | Reason |
 | --- | --- | --- |
-| 1. Who validates first? | **Coordinator default (may be overridden)** — Start with a student revising a class they attended. | They can check whether the recovered step and its spoken explanation match what they remember. |
-| 2. Can we record and publish? | **Coordinator default (may be overridden)** — Treat consent as pending. Get explicit recording permission from the teacher and identifiable participants. Obtain separate permission for public excerpts. Measure one off-axis phone clip when available. | A classroom recording can identify people by face and voice. A private trial does not grant publication rights. |
-| 3. What if a line never appears? | **Coordinator default (may be overridden)** — Mark the gap and link to the original interval. Display the timestamp even if the recording expires. | Students can check the source without mistaking an invented line for evidence. |
-| 4. How should mixed speech read? | **Coordinator default (may be overridden)** — Preserve Malayalam-English code-switching and citations. Offer English alongside the original only in Tier 3. | Translation can change technical terms or negations. |
-| 5. What counts as useful? | **Coordinator default (may be overridden)** — Compare time to find a specified step with and without the pack. Require correct retrieval with no increase in missed spoken qualifications. Record rewinds secondarily. | Faster lookup matters only when the student also recovers the explanation accurately. |
+| 1. Who validates first? | **Owner default (may be overridden)** — Start with a student revising a class they attended. | They can check whether the recovered step and its spoken explanation match what they remember. |
+| 2. Can we record and publish? | **Owner default (may be overridden)** — Treat consent as pending. Get explicit recording permission from the teacher and identifiable participants. Obtain separate permission for public excerpts. Measure one off-axis phone clip when available. | A classroom recording can identify people by face and voice. A private trial does not grant publication rights. |
+| 3. What if a line never appears? | **Owner default (may be overridden)** — Mark the gap and link to the original interval. Display the timestamp even if the recording expires. | Students can check the source without mistaking an invented line for evidence. |
+| 4. How should mixed speech read? | **Owner default (may be overridden)** — Preserve Malayalam-English code-switching and citations. Offer English alongside the original only in Tier 3. | Translation can change technical terms or negations. |
+| 5. What counts as useful? | **Owner default (may be overridden)** — Compare time to find a specified step with and without the pack. Require correct retrieval with no increase in missed spoken qualifications. Record rewinds secondarily. | Faster lookup matters only when the student also recovers the explanation accurately. |
 
 ## Architecture and deployment
 
