@@ -1,0 +1,43 @@
+{
+  "approved": [
+    {
+      "id": "fm15",
+      "url": "https://www.youtube.com/watch?v=kQuwK6lDJvg",
+      "lesson": "https://nptel.ac.in/courses/105103192/lesson/331310",
+      "license": "CC BY-NC-SA",
+      "license_evidence": "https://nptel.ac.in/courses/105103192?tab=lessons",
+      "attribution": "Fluid Mechanics L15 | Prof. Subashisa Dutta, IIT Guwahati / NPTEL",
+      "start": 600,
+      "end": 900,
+      "format": "136",
+      "board_verified": true,
+      "sha256": "e5681d63b61efa885b015bcff5080d934389577cb2404ab5e05d1d2fcdd77ec5"
+    },
+    {
+      "id": "fm18",
+      "url": "https://www.youtube.com/watch?v=W5gsnz6mA9E",
+      "lesson": "https://nptel.ac.in/courses/105103192/lesson/369745",
+      "license": "CC BY-NC-SA",
+      "license_evidence": "https://nptel.ac.in/courses/105103192?tab=lessons",
+      "attribution": "Fluid Mechanics L18 | Prof. Subashisa Dutta, IIT Guwahati / NPTEL",
+      "start": 600,
+      "end": 900,
+      "format": "134",
+      "board_verified": true,
+      "sha256": "8a24ff7b2a59f6836abb0f6bf22fae3198ebbca2f4d905dbc3f17a7d67b9045e"
+    },
+    {
+      "id": "cp02",
+      "url": "https://www.youtube.com/watch?v=8X1x9RLaaxc",
+      "lesson": "https://nptel.ac.in/courses/122106027/lesson/110930",
+      "license": "CC BY-NC-SA",
+      "license_evidence": "https://nptel.ac.in/courses/122106027?tab=lessons",
+      "attribution": "Classical Physics L02 | Prof. V. Balakrishnan, IIT Madras / NPTEL",
+      "start": 600,
+      "end": 900,
+      "format": "134",
+      "board_verified": true,
+      "sha256": "066e0718e9f6893172c9920864e84f69e6c06b0f96b4d8fe658d5ceb048cc2e4"
+    }
+  ]
+}
