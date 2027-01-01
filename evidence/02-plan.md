@@ -1,26 +1,46 @@
 # Stage 2 · BoardClear plan
 
-**Decision to test.** Can a student read the last complete version of a derivation, see which pieces are missing and replay the explanation without searching the entire recording?
+**First validation user: a teacher or institution publishing a study pack from an existing recording.** Can they approve an accurate, shareable pack without exposing the source lecture? Check both publisher effort and whether a student can find the derivation and its spoken qualification.
 
-[Stage 1](01-understand.md) governs the evidence rules. Newtonian mechanics exceeded 20% occlusion in 104 of 264 usable observations. Neither Fluid Mechanics clip exceeded it, yet a lecturer still hid part of an equation. Measure stroke recovery as well as area. A mark hidden until erasure remains unknown. Never infer it from a later equation.
+The [Stage 1 addendum](01-understand.md#owner-addendum--1-january-2027) updates the original hypotheses. The measured studio clips still motivate per-stroke evaluation. A hand can hide a symbol even when little of the board is covered. Mark unrecoverable regions as gaps. Phone clips are secondary robustness tests only.
 
 ## Release boundaries
 
 | Tier | Include | Safe cut |
 | --- | --- | --- |
-| 1 · Required | Mobile upload, consent, stage progress, steps 1–8, deterministic slide manifest, Cornell-style slide PDF, cleaned timelapse, basic comparison viewer and instant preprocessed CC BY-NC-SA demo | Works offline from AI providers. Empty notes column is available for handwriting. No paid API key, speech track, OCR or translation required. |
-| 2 · Optional | Steps 9–11, timestamped Malayalam/English transcription, supported notes and citations in viewer and PDF | Feature flag off or provider failure leaves Tier 1 files downloadable. Optional lecture summary has a separate opt-in. |
-| 3 · Optional | Click-to-seek refinements, OCR, text search, Malayalam-to-English notes | Independent switches. Seek and OCR can run with Tier 1. Translation needs Tier 2. Original citations survive translation. |
+| 1 · Required | Teacher upload, private processing (1–8), read-only preview, explicit approval, publish/share link, approved slides PDF, public viewer and preprocessed CC BY-NC-SA demo pack | Works without speech, AI or OCR. A teacher can reject and discard an unsatisfactory draft. No automatic publication. |
+| 2 | Transcription and grounded notes (9–11), Review & Edit screen, annotated PDF | Edit or delete notes, reorder or merge slides and set title and subject. If disabled, keep Tier 1 approval with a neutral default title and no subject. |
+| 3 · Only if ahead | Course pages, authorized click-to-seek polish, OCR/search and Malayalam-to-English notes | Course pages and search list only approved publications. Translation needs Tier 2. Never expose a raw recording for seeking. |
 
-Live streams, digital pens, handwriting-to-LaTeX and simultaneous multi-board reconstruction remain outside v1.
+No live streams, digital pens, handwriting-to-LaTeX or simultaneous multi-board reconstruction.
 
-## Decisions
+## Owner decisions
+
+### Ownership, audience and flow
+
+- **Labels.** Use Owner decisions and Owner defaults throughout the evidence because the owner sets product scope and can override validation assumptions.
+- **Publishers first.** Colleges, tuition centres and coaching institutes have the original recordings and a duty to check distribution quality. Give authorized teachers and institutional publishers upload and approval rights. Students consume the published pack without login and have no upload role.
+- **Teacher upload → processing → private review and editing → explicit publish → public share link and PDF.** A generated draft may contain wrong equations or speech. Require approval of the exact revision, including the PDF, before exposing it. Keep raw inputs for at most 24 hours to limit exposure. Persist only teacher-approved packs until teacher deletion so links remain useful after processing.
+- **Tier cuts.** Ship the complete publish path in Tier 1 before the full editor and notes in Tier 2. Defer course organization, seeking, search and translation to Tier 3. The publisher can distribute a checked PDF without AI. Seat-phone footage stresses the system but does not define the launch workflow.
 
 ### Worker hosting
 
-Target a **Hugging Face Docker Space on CPU Basic**. Decoding, segmentation and the API must share resources. [Render Free](https://render.com/docs/compute-plans) offers only 0.1 CPU and 512 MB and [spins down after 15 minutes without inbound traffic](https://render.com/docs/free). That leaves too little margin for this workload.
+**Select Modal Starter** for a Python 3.11 background Function with 4 physical CPU cores and 8 GiB RAM. Hugging Face [requires a paid plan for new Docker Spaces](https://huggingface.co/docs/hub/spaces-overview). Modal gives us monthly compute credits, a configurable Linux image, no VM to maintain and a direct [GitHub Actions deployment](https://modal.com/docs/guide/continuous-deployment). The other options can run a container but add deployment or operational work.
 
-Verified on 1 January 2027 against the [Spaces hardware table and sleep policy](https://huggingface.co/docs/hub/spaces-gpus) and [Spaces overview](https://huggingface.co/docs/hub/spaces-overview). CPU Basic provides 2 vCPUs, 16 GB RAM, 50 GB of nonpersistent disk, no GPU and no hourly hardware charge. It sleeps after 48 hours of inactivity and a visit wakes it. Creating a new Docker Space requires a paid plan (PRO for personal accounts or Team/Enterprise for organizations). Confirm existing access at milestone C before promising an entirely free deployment. No purchase is authorized. If access is unavailable, flag the blocked deployment and keep the local Docker workflow and static demo available.
+Official pricing checked 1 January 2027. Monthly grants are shared allowances. No host guarantees throughput or a zero bill.
+
+| Option | Free compute and fit | Operational trade-off |
+| --- | --- | --- |
+| [Modal Starter](https://modal.com/pricing) | $30 monthly compute credits. $0.0000131 per physical core-second and $0.00000222 per GiB-second. [Request CPU and RAM](https://modal.com/docs/guide/resources) per invocation. | Use a protected deployment job and Modal credentials. Cold starts, platform coupling, egress and storage costs require monitoring. |
+| [Google Cloud Run Jobs](https://cloud.google.com/run/pricing) | 240,000 vCPU-s and 450,000 GiB-s monthly at the US central reference rates for jobs. [2 vCPU can use 8 GiB](https://cloud.google.com/run/docs/configuring/jobs/memory-limits). | Good portable alternative. Build and push an image, configure billing and IAM, deploy and invoke a Job from a separate control API. |
+| [Oracle Cloud Always Free](https://www.oracle.com/cloud/free/) | [A1 allocation](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm) of 1,500 OCPU-hours and 9,000 GB-hours monthly, equivalent to 2 Arm OCPUs and 12 GB. | Home-region capacity can be scarce. Verify Arm MediaPipe compatibility and maintain a VM, updates and GitHub deployment access. |
+| [Azure Container Apps Jobs](https://azure.microsoft.com/en-us/pricing/details/container-apps/) | Consumption grant of 180,000 vCPU-s and 360,000 GiB-s monthly. [4 vCPU with 8 GiB](https://learn.microsoft.com/en-us/azure/container-apps/containers) fits. | Requires an environment, identity, registry and job invocation wiring. Check log and storage costs separately. |
+
+**Cost hypothesis.** At exactly the requested allocation, 600 × (4 × $0.0000131 + 8 × $0.00000222) ≈ **$0.0421 per ten-minute job**. Ten such jobs cost about $0.42 before credits. Cold starts, retries, burst use, API traffic, database, durable pack storage, model calls and egress are extra. Use a short-upload pilot, admission quotas and a credit budget check before dispatch. Stop new work before exhausting the approved allowance. No paid plan or live deployment is authorized by this document.
+
+Build an [image](https://modal.com/docs/guide/images) with FFmpeg/ffprobe, headless OpenCV, NumPy and compatible MediaPipe wheels. Verify imports and CPU inference in the image. Deploy with `modal deploy` from a protected main workflow after CI. Spawn a job with a 1,200 s [function timeout](https://modal.com/docs/guide/timeouts) and return 202. [HTTP requests time out at 150 s](https://modal.com/docs/guide/webhook-timeouts), so poll job status. Pass an opaque job ID rather than user content in provider invocation records.
+
+**Acceptance test at C and T.** Time three 10-minute 720p jobs, cold and warm, from accepted upload to private slide PDF. Target about 600 seconds per run, report queue time, decode, masks, fusion, export, peak RSS, retries and actual credits. Profile the 15-minute and 500 MB upper bounds separately, enforce any smaller live pilot limit in the UI and API, and never silently relax quality. These are targets, not measured results. Keep the judges' demo preprocessed even if no worker is available.
 
 ### Public demo and licensing
 
@@ -36,9 +56,9 @@ The planning window starts **27 December 2026**. Submission is expected around *
 
 | Deadline | Deliverable | If time slips |
 | --- | --- | --- |
-| 7 January 2027 | Finish and deploy Tier 1 (A–P and R–T), including the credited preprocessed demo, PDF, evaluation and deployment checks. | Drop Tier 3 (W, X, Y) immediately. Reallocate 8–13 January to Tier 1 first. Keep privacy, tests and deployment checks. Report any missed deadline. |
-| 13 January | Finish Tier 2 (Q, U, V), including cited notes in the PDF. | Cut the optional lecture summary first. If consent, retention or quality gates still fail, defer Q/U/V together and ship the tested slide pack. |
-| Only while ahead, before 14 January | W for seek polish, X for OCR/search and Y for translation, with dependencies satisfied. | Cut Y, then X, then W. Cancel all three on a missed tier deadline. |
+| 7 January 2027 | Finish and deploy Tier 1 (A–P and R–T), including J1/J2 for approval and public sharing, the credited demo, PDF, evaluation and deployment checks. | Drop Tier 3 (W, X, Y) immediately. Reallocate 8–13 January to Tier 1 first. Keep privacy, tests and deployment checks. Report any missed deadline. |
+| 13 January | Finish Tier 2 (Q, U, V), including V1 for Review & Edit and cited notes in the PDF. | Cut the optional lecture summary first. If consent, retention or quality gates still fail, defer Q/U/V/V1 together and ship the tested slide pack. |
+| Only while ahead, before 14 January | W for course pages and seek polish, X for OCR/search and Y for translation, with dependencies satisfied. | Cut Y, then X, then W. Cancel all three on a missed tier deadline. |
 | 14–18 January | Freeze features. Resolve review findings, finish docs, compile evidence and record the attributed demo video. Verify Stage 8 automation (Z) with an eligible corpus. | Keep CI and the release checks. Document a blocked real benchmark if the corpus is unavailable. Never substitute synthetic results for measured real results. |
 | Around 19 January | Submit the verified release and evidence. | Confirm the actual submission deadline with the organizer. |
 
@@ -48,9 +68,9 @@ These defaults answer the [original questions](01-understand.md#clarifying-quest
 
 | Question | Decision | Reason |
 | --- | --- | --- |
-| 1. Who validates first? | **Owner default (may be overridden)** — Start with a student revising a class they attended. | They can check whether the recovered step and its spoken explanation match what they remember. |
+| 1. Who validates first? | **Owner default (may be overridden)** — First validation user: a teacher or institution publishing a study pack from an existing recording. | Publishers hold source files and need to check quality before distribution. |
 | 2. Can we record and publish? | **Owner default (may be overridden)** — Treat consent as pending. Get explicit recording permission from the teacher and identifiable participants. Obtain separate permission for public excerpts. Measure one off-axis phone clip when available. | A classroom recording can identify people by face and voice. A private trial does not grant publication rights. |
-| 3. What if a line never appears? | **Owner default (may be overridden)** — Mark the gap and link to the original interval. Display the timestamp even if the recording expires. | Students can check the source without mistaking an invented line for evidence. |
+| 3. What if a line never appears? | **Owner default (may be overridden)** — Mark the gap and timestamp. Link to the original interval only in the private teacher preview before expiry. | Teachers can check evidence without exposing the original to learners. |
 | 4. How should mixed speech read? | **Owner default (may be overridden)** — Preserve Malayalam-English code-switching and citations. Offer English alongside the original only in Tier 3. | Translation can change technical terms or negations. |
 | 5. What counts as useful? | **Owner default (may be overridden)** — Compare time to find a specified step with and without the pack. Require correct retrieval with no increase in missed spoken qualifications. Record rewinds secondarily. | Faster lookup matters only when the student also recovers the explanation accurately. |
 
@@ -58,59 +78,48 @@ These defaults answer the [original questions](01-understand.md#clarifying-quest
 
 ```mermaid
 flowchart LR
-  B["Mobile or desktop browser"] -->|"pages and static assets"| W["Vercel · Next.js App Router · Tailwind · shadcn/ui"]
-  B -->|"Try a sample lecture"| D["Static CC BY-NC-SA bundle · immutable manifest and media"]
-  B -->|"direct HTTPS chunks, status and downloads"| A["Hugging Face Spaces · Docker · Python 3.11 · FastAPI"]
-  A --> J["One active job · bounded task queue"]
-  J --> F["FFmpeg and ffprobe adapters"]
-  J --> S["Local MediaPipe inference"]
-  J --> C["boardclear_core · pure OpenCV and NumPy transforms"]
-  J --> X["ReportLab, manifest and MP4 writers"]
-  J -.->|"Tier 2 only"| O["OpenAI transcription and Responses APIs"]
-  A --> E["Private expiring job directory"]
+  T["Signed-in teacher or institute"] --> W["Next.js App Router on Vercel"]
+  W --> A["FastAPI control API on Modal"]
+  T -->|"scoped upload parts"| E["Private temporary storage"]
+  A -->|"job ID"| J["Modal CPU Function"]
   J --> E
-  T["Deadline cleanup and restart sweep"] --> E
+  J --> F["FFmpeg and MediaPipe adapters"]
+  J --> C["Pure boardclear_core"]
+  J -.->|"optional consented Tier 2"| O["OpenAI speech and notes"]
+  A --> M["Durable metadata and role checks"]
+  A -->|"publish approved snapshot"| P["Durable private pack assets"]
+  S["Student, no login"] --> V["Share viewer and PDF"]
+  V -->|"published revision only"| A
+  V -->|"demo"| D["Static credited demo pack"]
 ```
 
-Use the [Docker Spaces configuration](https://huggingface.co/docs/hub/spaces-sdks-docker) with the FastAPI worker on port 7860. Keep private processing files in temporary storage and treat restart as job loss.
-
-Use one Uvicorn process, a responsive API loop and one bounded CPU executor. Stream upload parts to disk. Limit decoder threads, downsample before retaining frames and use rolling tile buffers. At 2 fps, 900 s yields 1,800 analysis frames. Just the RGB pixels at 640 × 360 would exceed 1.2 GB. A nine-frame window takes about 6.2 MB before masks and overhead. Re-decode selected timestamps for export. Do not retain the full sequence in memory. These are starting budgets, not measured capacity.
-
-**Deployment gate.** On the target tier profile a 900 s, 500 MB variable-rate input, including cold start, storage, progress latency, CPU time, RSS of all processes, restart and expiry. Require no OOM, bounded disk, responsive cancellation and cleanup, and peak RSS below the 16 GB host limit with measured headroom for concurrent API requests. Measure completion time with and without the viewer connected. Capacity on the target hardware remains untested. If the gate fails, keep the static demo and local Docker workflow, report the constraint and ask before changing the host, price or limits. No artificial keepalive. A lost job requires a new upload.
+Upload parts directly using narrow, short-lived grants to private storage. Keep large bodies off [Vercel Functions](https://vercel.com/docs/functions/limitations). Stream bounded batches, reducing resolution and rate before retention. Worker adapters own I/O, native resources, secrets, clocks and retries. Core functions operate on typed arrays and explicit state. Durable metadata and object storage must survive worker shutdown. Select and budget those services before milestone J. Never use the container filesystem as the published store.
 
 ### Data and retention
 
 ```mermaid
 flowchart TD
-  U["Browser · explicit consent"] -->|"video parts directly to worker"| V["Private upload · deadline starts at reservation"]
-  V --> P["Probe and stream decode"]
-  P --> R["Reduced frames, masks and timestamps in RAM"]
-  R --> G["Clean slides, validity maps and time windows"]
-  P -.->|"optional"| A["Short PCM chunks in RAM"]
-  A -.->|"audio only"| ASR["OpenAI transcription"]
-  ASR -.-> T["Timed transcript in private job"]
-  G --> B["Slide-local board text if available"]
-  T -.-> N["One slide evidence packet"]
-  B -.-> N
-  N -.->|"text only"| L["OpenAI strict JSON"]
-  L -.-> Q["Local validation and at most one retry"]
-  G --> X["Manifest, PDF, timelapse"]
-  Q -.-> X
-  X --> H["Authorized viewer and downloads"]
-  V -->|"range reads"| H
-  R --> M["Release buffers after use"]
-  A --> M
-  V --> Z["Erase on delete or deadline within 24 h"]
-  T --> Z
-  G --> Z
-  X --> Z
-  N --> Z
+  U["Teacher video"] --> J["Job · 24 h deadline from reservation"]
+  J --> F["Temporary frames, audio, masks"]
+  F --> B["Clean draft slides"]
+  F -.->|"opt-in audio only"| O["Transcription"]
+  O --> X["Private timed transcript"]
+  X -.->|"slide-local text"| N["Validated notes"]
+  B --> R["Private draft and preview PDF"]
+  N --> R
+  R -->|"teacher approves exact revision"| P["Copy clean slides, approved notes and PDF"]
+  P --> L["Published pack and share URL"]
+  L -->|"teacher deletes"| Z["Revoke link and purge publication"]
+  J --> H["Purge within 24 h"]
+  F --> H
+  X --> H
+  R --> H
 ```
 
-- Reserve an opaque job ID and independent high-entropy bearer capability. Return the secret once, keep it in tab memory or session storage, never in URLs, analytics or logs. Authenticate original range requests through a browser-controlled fetch with the same authorization. Use TLS, an exact origin allowlist, per-client quotas, no public listing and private no-store responses. Disable request body tracing, raw exception capture and media caching. Revoke object URLs and clear tab state on expiry.
-- Send chunks directly to the worker. [Vercel Function request limits](https://vercel.com/docs/functions/limitations) are too small for a 500 MB video. Only the web shell and separately licensed demo are publicly cached. No runtime sample upload or login.
-- The worker owns I/O, subprocesses, model loading, deterministic input ordering, clock, secrets, retries and file deletion. Core accepts typed arrays, configuration, time maps, explicit state and injected inference results. It returns new values. No paths, network, filesystem, clocks, global state or implicit RNG in core.
-- Set a hard UTC deadline at reservation plus 24 hours, never extended by retries or access. Interrupt work and revoke access at expiry. Schedule deletion at the deadline, sweep orphans on startup and audit failed cleanup with counts only. Remove temporary chunks and files promptly on error, cancellation or explicit delete. Delete local transcript, notes, thumbnails, previews, source, exports and job metadata together. No backups. Restart or spin-down can remove artifacts earlier. Downloads already saved by users are outside this boundary. Test loss, cleanup failure and restart with an injected clock.
+- Use authenticated publisher sessions and server-side membership and ownership checks. A student link is read-only. Keep credentials out of URLs, logs and analytics. Allowlist CORS origins and enforce object authorization independently. Disable content tracing and private caching.
+- Enforce expiry no later than 24 hours after reservation on video, audio, frames, transcripts, masks, draft notes, intermediate slides, drafts, previews, temporary PDF and timelapse. Release buffers promptly. Deny reads and new work at expiry. Use independent scheduled cleanup and storage lifecycle rules, including abandoned multipart uploads, failed copies, stale workers and crash recovery. Retries never extend expiry. No backups of raw media.
+- A published snapshot consists only of sanitized reconstructed slides, approved metadata, approved notes if present, timestamps and their matching PDF. It persists until the teacher deletes it. No raw frame, voice, face, transcript, private job path, source link or unapproved version may leak through assets, PDF metadata or client payloads. Require inspection of gaps and residual faces. Use private objects served after a live publication check and no-store responses. Revoke the link immediately on deletion, remove every stored revision and retry failed purges. Downloaded copies cannot be recalled.
+- Publication must finish before draft expiry. Stage and verify all approved copies independently of the job, then atomically check ownership, approval, revision and deadline and switch the public pointer. Keep the old approved revision visible until success. Purge failed staged copies and superseded versions. Job cleanup must never break a published pack.
 - No training on user data. Tier 2 needs explicit third-party processing consent. Never send video or frame pixels to the model. Use foreground requests, `store:false` for Responses and no persistent files or threads. [OpenAI data controls](https://developers.openai.com/api/docs/guides/your-data) list no default abuse-log retention for audio transcription but up to 30 days for Responses. Disabling application storage alone cannot guarantee 24-hour deletion. Require confirmed compatible retention controls such as approved Zero Data Retention for real-user notes. Otherwise disable those calls and keep Tier 1 available. Synthetic mocks remain available for tests.
 
 ## Pipeline contracts
@@ -177,11 +186,11 @@ stateDiagram-v2
   NeedsCorners --> Deleted: expiry or delete
 ```
 
-Expiry or explicit deletion supersedes every state. Reject stale completions by job revision. After loss, deletion or restart, the client clears its capability and offers re-upload. No transition may revive deleted data. Show stage name, completed units, total if known, warnings and expiry. Poll with backoff while visible. Show indeterminate progress for unknown totals. Do not report completion before export verification.
+Expiry or explicit deletion supersedes every state. Reject stale completions by job revision. After loss, deletion or restart, the client clears its job reference and offers re-upload. No transition may revive deleted data. Show stage name, completed units, total if known, warnings and expiry. Poll with backoff while visible. Show indeterminate progress for unknown totals. Do not report completion before export verification.
 
 | Method and route | Request → response and safeguards |
 | --- | --- |
-| POST `/v1/jobs` | Consent, byte count, options, idempotency key → 201 with ID, one-time credential, chunk size and expiry. Reject missing consent, >500,000,000 bytes or saturated queue. |
+| POST `/v1/jobs` | Publisher session, consent, byte count, options, idempotency key → 201 with private job ID, scoped upload grant, chunk size and expiry. Reject missing consent, >500,000,000 bytes or saturated queue. |
 | PUT `/v1/jobs/{id}/parts/{n}` | Bounded binary part with content range and digest → 204. Count bytes independently. Identical repeats succeed, conflicting or overlapping parts fail. |
 | POST `/v1/jobs/{id}/complete` | Final digest → validate coverage, probe actual format, duration ≤900,000 ms and decodability. Reject incomplete, zero-length or invalid streams. Enqueue once and return 202. |
 | GET `/v1/jobs/{id}` | Current state, revision, stage progress, expiry and safe error codes. If paused, return oriented preview reference and candidate quad. |
@@ -193,7 +202,23 @@ Expiry or explicit deletion supersedes every state. Reject stale completions by 
 
 Use 404 for unavailable or unauthorized IDs, 409 for state conflicts, 413 for size, 422 for malformed media or invalid duration, and 429 with retry guidance for backpressure. Reject media by measured stream properties even if the extension looks valid. No provider secrets in client bundles.
 
-**Web routes.** `/` offers upload and **Try a sample lecture**. `/jobs/{id}` shows progress and touch-friendly corner correction. `/results/{id}` pairs original and cleaned board, slide strip, note panel and PDF download. Stack or toggle views on phones. `/demo` opens a versioned static manifest in the same viewer immediately without authentication, worker or provider calls. Tier 1 selects slides and displays time ranges. Tier 3 adds precise click-to-seek and synchronized highlight. Optional panels collapse when fields are absent.
+### Private jobs and durable packs
+
+- **jobs** — ID, institution and publisher IDs, revision, state, progress, input metadata, private object prefix, consent and options, created and expiry times, safe error code. Remove job content and metadata at expiry. A finished job creates a private draft only.
+- **packs** — ID, owner and institution, nullable source job ID (set null on expiry), title, subject, edit revision, state, published revision pointer, unique random share slug, approval actor and time, publication and deletion times. Draft → approved and published → deleted. No public lookup succeeds until publication. Use tombstones without personal data only while purge is pending.
+- **pack revisions and assets** — keyed by pack and revision, with ordered stable slide IDs, constituent time windows, sanitized object keys and digests, note IDs, validated source spans, approval and PDF digest. A draft edit never mutates a published snapshot. A replacement draft has its own expiry within 24 hours and needs new approval. Preserve disjoint windows on merges. Never extend a citation across a gap. Invalidate approval and regenerate the PDF on any edit.
+- Teacher authorization requires an active publisher role and matching tenant and owner or explicit delegation. Repeat checks on every operation. Students access only the two public routes below and their allowlisted published assets.
+
+| Method and route | Contract |
+| --- | --- |
+| GET `/v1/packs/{id}` | Owner-only draft or published snapshot, edit revision and private PDF preview. |
+| PATCH `/v1/packs/{id}` | Tier 2 owner edits with If-Match. Set title and subject, edit or delete notes, reorder or merge slides. Revalidate citation bounds and references. Reject stale, foreign or invalid IDs. |
+| POST `/v1/packs/{id}/publish` | Owner sends exact preview digest, revision and explicit approval. Atomically activate that snapshot, returning a share URL. An idempotent retry cannot publish a different revision. |
+| DELETE `/v1/packs/{id}` | Owner revokes sharing and purges the pack independently of the source job. Return 204. |
+| GET `/v1/public/packs/{slug}` | Public viewer data for the active approved revision only. Return 404 for unknown, unpublished or deleted packs. |
+| GET `/v1/public/packs/{slug}/assets/{key}` | Public read of an approved slide or the matching PDF only. Resolve opaque keys against the active revision on every request. |
+
+**Web routes.** Signed-in publishers use `/upload`, `/jobs/{id}` and `/packs/{id}/review`. Tier 1 presents a preview and approve/discard choice. Tier 2 adds the full editor. Original versus cleaned comparison and click-to-seek are teacher-only while raw media exists. After expiry, show timestamps without playback. Students use `/p/{slug}` with a mobile slide strip, approved notes panel and PDF download. No login, upload or draft controls. `/demo` opens the same viewer with static approved assets. Course pages may group active published packs in Tier 3.
 
 ## Quality gates and test design
 
@@ -221,7 +246,7 @@ Use 404 for unavailable or unauthorized IDs, 409 for state conflicts, 413 for si
 
 - **Core and worker.** Per-step synthetic tests, determinism across repeats, identity warp, impossible quad, lost anchor, static presenter, erase while hidden, time-map round trips, invalid codecs, exact byte/time limits and one over each, duplicate parts, missing ranges, concurrent admission, user isolation, canceled exports, clock-driven deletion, restart and log redaction.
 - **Notes.** Use a fixed synthetic mixed Malayalam-English transcript with two adjacent slides, one spoken exception, noisy words, a boundary-spanning phrase and expected schema and evidence IDs. Mock providers for success, bad JSON, extra fields, nonexistent spans, mismatched slide, reversed or empty time, one millisecond outside, exact endpoints, unsupported “said” items, refusal, retry success, second failure and disabled provider. Assert no API calls in Tier 1.
-- **Web.** Playwright on desktop and phone widths opens the static demo with no login, upload, worker or API requests. Check strip navigation, side-by-side or stacked comparison, cited ranges, missing optional panels, keyboard access, PDF headers, attribution, partial result and expiry. Add upload progress, corners, cancellation and later click-to-seek tests as routes land.
+- **Web.** Verify a student cannot upload or read drafts. Test wrong-tenant access, stale approval, edits and merged citations, PDF version parity, unchanged public access after job expiry, immediate deletion and denied direct asset requests. Playwright on desktop and phone widths opens the static demo with no login, upload, worker or API requests. Check strip navigation, side-by-side or stacked comparison, cited ranges, missing optional panels, keyboard access, PDF headers, attribution, partial result and expiry. Add upload progress, corners, cancellation and later click-to-seek tests as routes land.
 
 ## Milestones and reasoning effort
 
@@ -232,14 +257,16 @@ Each ID is a PR sized for one Codex task. Tasks with satisfied dependencies and 
 | P0 · This plan, workspace locks, placeholder CI and contributor rules | Stage 1 | — | High. Reconcile evidence, privacy, licensing and deployment constraints. |
 | A · Tier 1 contract fixtures, time map and manifest v1 | P0 | B, C | High. Time and validity semantics affect every artifact. |
 | B · Rights check and credited CC BY-NC-SA Newtonian mechanics demo | P0 | A, C | Medium. Verify permission and provenance before publication. |
-| C · Docker Space account access, CPU Basic capacity and retention test | P0 | A, B | High. Verify access and capacity before scheduling deployment. |
+| C · Modal image, credit budget and 720p capacity test | P0 | A, B | High. Verify access and capacity before scheduling deployment. |
 | D · Seeded synthetic generator and truth tests | A | E, F | High. Truth errors can reward broken reconstruction. |
 | E · FFmpeg adapter, probe and frame mapping | A | D, F | High. Variable timestamps and bounded decoding matter. |
-| F · Mobile comparison shell and fixture-driven viewer | A | D, E | Medium. Exercise optional fields and accessible navigation. |
+| F · Mobile teacher preview and student pack viewer on fixtures | A | D, E | Medium. Exercise optional fields and accessible navigation. |
 | G · Metric harness and scenario recipes | D | H, J | High. Prevent denominator and alignment bias. |
 | H · Quad detection and corner override contract | D, E | G, J | Medium. Bound ambiguity with a manual choice. |
 | I · Stabilization and rectification | H | J | High. Reject unstable geometry and handle re-anchoring. |
-| J · Upload parts, job queue, progress and expiry | A, C, E | G, H, I | High. Enforce capacity, isolation and cleanup. |
+| J · Publisher auth, private upload, job progress and expiry | A, C, E | G, H, I | High. Enforce capacity, isolation and cleanup. |
+| J1 · Drafts, versioned approval and durable publication | J, O | K, L | High. Decouple publication from the expiring job. |
+| J2 · Teacher preview and publish, public share URL and PDF | J1, F | M, N | High. Enforce owner approval and public asset isolation. |
 | K · MediaPipe adapter and motion mask | I | L, N | High. Stationary presenters invalidate motion-only masks. |
 | L · Surface classification and enhancement | I | K, N | Medium. Preserve colored strokes and faint chalk. |
 | M · Temporal fusion and local invalidation | K | N, O | High. Prevent invented content and ghost writing. |
@@ -248,11 +275,12 @@ Each ID is a PR sized for one Codex task. Tasks with satisfied dependencies and 
 | P · Erase detection, slide selection and pipeline integration | L, M, O | Q | High. Handle partial resets and final-slide boundaries. |
 | Q · Grounded note schema and mocked validators, optional | A | P | High. Isolate citation validation from providers. |
 | R · Baseline and PR quality gate | G, P | S | High. Calibrate tolerances on both systems. |
-| S · Credited static demo, viewer integration and Playwright | B, F, J, N, P | R | Medium. Prove the zero-login path without a worker. |
+| S · Credited static demo, viewer integration and Playwright | B, F, J2, N, P | R | Medium. Prove the zero-login path without a worker. |
 | T · Tier 1 review, documentation and deployment checks | R, S, C | — | High. Verify maximum inputs and privacy before release. |
 | U · Tier 2 transcription and alignment | T, Q, consent and retention gate | W, X | High. Preserve code-switching and timing. |
 | V · Tier 2 notes, PDF notes and optional summary | U | W, X | High. Enforce citations and safe fallback. |
-| W · Tier 3 precise seeking | T | U, X | Medium. Match original timestamps across encodes. |
+| V1 · Private Review & Edit, title, subject, notes and slide changes | V, J2 | W, X | High. Preserve timing and require fresh approval after edits. |
+| W · Tier 3 course pages and teacher-only precise seeking | T | U, X | Medium. Match original timestamps across encodes. |
 | X · Tier 3 OCR and search | T | U, W | Medium. Index reliable spans only. |
 | Y · Tier 3 Malayalam-to-English notes | V | W, X | High. Preserve negations and source ranges. |
 | Z · Stage 8 nightly benchmark and issue automation | T, approved real corpus | Optional tiers | Medium. Distinguish regressions from unavailable media. |
