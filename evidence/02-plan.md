@@ -8,21 +8,59 @@
 
 | Tier | Include | Safe cut |
 | --- | --- | --- |
-| 1 · Required | Mobile upload, consent, stage progress, steps 1–8, deterministic slide manifest, Cornell-style slide PDF, cleaned timelapse, basic comparison viewer and instant preprocessed CC BY-SA demo | Works offline from AI providers. Empty notes column is available for handwriting. No paid API key, speech track, OCR or translation required. |
+| 1 · Required | Mobile upload, consent, stage progress, steps 1–8, deterministic slide manifest, Cornell-style slide PDF, cleaned timelapse, basic comparison viewer and instant preprocessed CC BY-NC-SA demo | Works offline from AI providers. Empty notes column is available for handwriting. No paid API key, speech track, OCR or translation required. |
 | 2 · Optional | Steps 9–11, timestamped Malayalam/English transcription, supported notes and citations in viewer and PDF | Feature flag off or provider failure leaves Tier 1 files downloadable. Optional lecture summary has a separate opt-in. |
 | 3 · Optional | Click-to-seek refinements, OCR, text search, Malayalam-to-English notes | Independent switches. Seek and OCR can run with Tier 1. Translation needs Tier 2. Original citations survive translation. |
 
-The five [Stage 1 questions](01-understand.md#clarifying-questions) remain open pending separate answers. Working proposals for validation are a revising student, both a marked gap and a time reference, original code-switching before optional translation, and time to retrieve a step plus missed spoken qualifications. Permission to record or publish a phone clip is outstanding. No live stream, digital-pen workflow, handwriting-to-LaTeX or simultaneous multi-board reconstruction.
+Live streams, digital pens, handwriting-to-LaTeX and simultaneous multi-board reconstruction remain outside v1.
 
-**Rights gate.** The [three research samples](../data/SOURCES.md) have course-level CC BY-NC-SA evidence. Keep their attribution and terms. They do not satisfy the CC BY-SA demo or nightly requirement. Before the demo milestone, obtain an explicitly CC BY-SA recording with speaker permission or a documented CC BY-SA source. Record title, creator, license version, link, changes, segment and digest. Repeat for each real benchmark sample. Reject conflicting rights. Store licensed media outside Git. Publish credits and the applicable share-alike mark on processed media and PDFs. The original code remains MIT.
+## Decisions
+
+### Worker hosting
+
+Target a **Hugging Face Docker Space on CPU Basic**. Decoding, segmentation and the API must share resources. [Render Free](https://render.com/docs/compute-plans) offers only 0.1 CPU and 512 MB and [spins down after 15 minutes without inbound traffic](https://render.com/docs/free). That leaves too little margin for this workload.
+
+Verified on 1 January 2027 against the [Spaces hardware table and sleep policy](https://huggingface.co/docs/hub/spaces-gpus) and [Spaces overview](https://huggingface.co/docs/hub/spaces-overview). CPU Basic provides 2 vCPUs, 16 GB RAM, 50 GB of nonpersistent disk, no GPU and no hourly hardware charge. It sleeps after 48 hours of inactivity and a visit wakes it. Creating a new Docker Space requires a paid plan (PRO for personal accounts or Team/Enterprise for organizations). Confirm existing access at milestone C before promising an entirely free deployment. No purchase is authorized. If access is unavailable, flag the blocked deployment and keep the local Docker workflow and static demo available.
+
+### Public demo and licensing
+
+Use **Newtonian mechanics, Classical Physics L02, 10:00–15:00** for the noncommercial judges' demo. It had the strongest measured occlusion, with 104 of 264 usable observations above 20% and a 53.9% peak. Serve the preprocessed manifest and assets independently of the worker so opening the demo cannot trigger a cold start. Follow the [demo notice](../data/SOURCES.md#public-demo) on every slide, PDF page, timelapse and screenshot. Keep the source link, visible credit, changes and CC BY-NC-SA mark together. The MIT code license is separate. This decision covers the public demo only. The Stage 8 nightly corpus still needs its own verified CC BY-SA sources.
+
+### Product framing
+
+Prioritize a complete study pack of readable slides and grounded notes. Occlusion is intermittent in the [studio measurements](01-understand.md#measured-problem), and cleanup cannot capture a spoken caveat. Tier 1 remains independently useful. Validate the phone-recording hypothesis separately with consent.
+
+### Calendar and cuts
+
+The planning window starts **27 December 2026**. Submission is expected around **19 January 2027**. Protect time for evidence and review even when optional features slip.
+
+| Deadline | Deliverable | If time slips |
+| --- | --- | --- |
+| 7 January 2027 | Finish and deploy Tier 1 (A–P and R–T), including the credited preprocessed demo, PDF, evaluation and deployment checks. | Drop Tier 3 (W, X, Y) immediately. Reallocate 8–13 January to Tier 1 first. Keep privacy, tests and deployment checks. Report any missed deadline. |
+| 13 January | Finish Tier 2 (Q, U, V), including cited notes in the PDF. | Cut the optional lecture summary first. If consent, retention or quality gates still fail, defer Q/U/V together and ship the tested slide pack. |
+| Only while ahead, before 14 January | W for seek polish, X for OCR/search and Y for translation, with dependencies satisfied. | Cut Y, then X, then W. Cancel all three on a missed tier deadline. |
+| 14–18 January | Freeze features. Resolve review findings, finish docs, compile evidence and record the attributed demo video. Verify Stage 8 automation (Z) with an eligible corpus. | Keep CI and the release checks. Document a blocked real benchmark if the corpus is unavailable. Never substitute synthetic results for measured real results. |
+| Around 19 January | Submit the verified release and evidence. | Confirm the actual submission deadline with the organizer. |
+
+### Stage 1 answers
+
+These defaults answer the [original questions](01-understand.md#clarifying-questions). They are decisions for validation, not interview findings or permission to record.
+
+| Question | Decision | Reason |
+| --- | --- | --- |
+| 1. Who validates first? | **Coordinator default (may be overridden)** — Start with a student revising a class they attended. | They can check whether the recovered step and its spoken explanation match what they remember. |
+| 2. Can we record and publish? | **Coordinator default (may be overridden)** — Treat consent as pending. Get explicit recording permission from the teacher and identifiable participants. Obtain separate permission for public excerpts. Measure one off-axis phone clip when available. | A classroom recording can identify people by face and voice. A private trial does not grant publication rights. |
+| 3. What if a line never appears? | **Coordinator default (may be overridden)** — Mark the gap and link to the original interval. Display the timestamp even if the recording expires. | Students can check the source without mistaking an invented line for evidence. |
+| 4. How should mixed speech read? | **Coordinator default (may be overridden)** — Preserve Malayalam-English code-switching and citations. Offer English alongside the original only in Tier 3. | Translation can change technical terms or negations. |
+| 5. What counts as useful? | **Coordinator default (may be overridden)** — Compare time to find a specified step with and without the pack. Require correct retrieval with no increase in missed spoken qualifications. Record rewinds secondarily. | Faster lookup matters only when the student also recovers the explanation accurately. |
 
 ## Architecture and deployment
 
 ```mermaid
 flowchart LR
   B["Mobile or desktop browser"] -->|"pages and static assets"| W["Vercel · Next.js App Router · Tailwind · shadcn/ui"]
-  B -->|"Try a sample lecture"| D["Static CC BY-SA bundle · immutable manifest and media"]
-  B -->|"direct HTTPS chunks, status and downloads"| A["Render · Docker · Python 3.11 · FastAPI"]
+  B -->|"Try a sample lecture"| D["Static CC BY-NC-SA bundle · immutable manifest and media"]
+  B -->|"direct HTTPS chunks, status and downloads"| A["Hugging Face Spaces · Docker · Python 3.11 · FastAPI"]
   A --> J["One active job · bounded task queue"]
   J --> F["FFmpeg and ffprobe adapters"]
   J --> S["Local MediaPipe inference"]
@@ -34,11 +72,11 @@ flowchart LR
   T["Deadline cleanup and restart sweep"] --> E
 ```
 
-**Choose Render Free for the Docker proof of capacity.** [Render lists 0.1 CPU and 512 MB](https://render.com/docs/compute-plans). Its [free-service limits](https://render.com/docs/free) include spin-down after 15 minutes without inbound traffic, ephemeral files and a shared monthly allowance. [Hugging Face Spaces](https://huggingface.co/docs/hub/spaces-overview) lists 2 CPU cores and 16 GB on CPU Basic, but creating a compute-backed Docker Space requires a paid plan despite zero hourly CPU Basic cost. No paid deployment is authorized. The static demo must work even when the worker is asleep.
+Use the [Docker Spaces configuration](https://huggingface.co/docs/hub/spaces-sdks-docker) with the FastAPI worker on port 7860. Keep private processing files in temporary storage and treat restart as job loss.
 
 Use one Uvicorn process, a responsive API loop and one bounded CPU executor. Stream upload parts to disk. Limit decoder threads, downsample before retaining frames and use rolling tile buffers. At 2 fps, 900 s yields 1,800 analysis frames. Just the RGB pixels at 640 × 360 would exceed 1.2 GB. A nine-frame window takes about 6.2 MB before masks and overhead. Re-decode selected timestamps for export. Do not retain the full sequence in memory. These are starting budgets, not measured capacity.
 
-**Deployment gate.** On the target tier profile a 900 s, 500 MB variable-rate input, including cold start, storage, progress latency, CPU time, RSS of all processes, restart and expiry. Require no OOM, bounded disk, responsive cancellation and cleanup, and peak RSS below a provisional 420 MB budget. Measure completion time with and without the viewer connected. Free capacity is unproven. If the gate fails, keep the static demo and local Docker workflow, report the constraint and ask before changing the host, price or limits. No artificial keepalive. A lost job requires a new upload.
+**Deployment gate.** On the target tier profile a 900 s, 500 MB variable-rate input, including cold start, storage, progress latency, CPU time, RSS of all processes, restart and expiry. Require no OOM, bounded disk, responsive cancellation and cleanup, and peak RSS below the 16 GB host limit with measured headroom for concurrent API requests. Measure completion time with and without the viewer connected. Capacity on the target hardware remains untested. If the gate fails, keep the static demo and local Docker workflow, report the constraint and ask before changing the host, price or limits. No artificial keepalive. A lost job requires a new upload.
 
 ### Data and retention
 
@@ -193,8 +231,8 @@ Each ID is a PR sized for one Codex task. Tasks with satisfied dependencies and 
 | --- | --- | --- | --- |
 | P0 · This plan, workspace locks, placeholder CI and contributor rules | Stage 1 | — | High. Reconcile evidence, privacy, licensing and deployment constraints. |
 | A · Tier 1 contract fixtures, time map and manifest v1 | P0 | B, C | High. Time and validity semantics affect every artifact. |
-| B · Rights check and credited CC BY-SA demo source | P0 | A, C | Medium. Verify permission and provenance before publication. |
-| C · Render Docker capacity test and retention feasibility | P0 | A, B | High. Validate a real free-tier deployment budget early. |
+| B · Rights check and credited CC BY-NC-SA Newtonian mechanics demo | P0 | A, C | Medium. Verify permission and provenance before publication. |
+| C · Docker Space account access, CPU Basic capacity and retention test | P0 | A, B | High. Verify access and capacity before scheduling deployment. |
 | D · Seeded synthetic generator and truth tests | A | E, F | High. Truth errors can reward broken reconstruction. |
 | E · FFmpeg adapter, probe and frame mapping | A | D, F | High. Variable timestamps and bounded decoding matter. |
 | F · Mobile comparison shell and fixture-driven viewer | A | D, E | Medium. Exercise optional fields and accessible navigation. |
@@ -221,4 +259,4 @@ Each ID is a PR sized for one Codex task. Tasks with satisfied dependencies and 
 
 **Review checkpoints.** At the end of each PR, record the task, reasoning effort, corrections and links in the [effort ledger](effort-ledger.md). Ask for `@codex review`, resolve findings with tests and wait for both OS jobs before a merge decision. Each PR lists the assumptions it tests. P0 checks tooling only. R is the first point where CI may claim pipeline quality.
 
-Reserve week one for contracts, rights, capacity and synthetic truth, week two for the vision pipeline, week three for integration, review and quality gates, and week four for documentation, shipping and automation. Fit optional work only after Tier 1 is solid. Drop Tier 3 first, then Tier 2. Preserve the required review, documentation, shipping and automation stages. No model calls, product features, quality baselines or deployment are part of this Stage 2 scaffold.
+Follow the [dated milestones and cuts](#calendar-and-cuts). The scaffold itself makes no model calls and contains no deployment or quality baseline.

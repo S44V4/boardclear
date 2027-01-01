@@ -117,3 +117,11 @@ These are three selected studio segments with tripod-style capture, two teachers
 3. When a line never becomes visible, should the reader see a marked gap, a link to the original interval or both?
 4. Should Malayalam-English notes preserve code-switching or provide a translation alongside the original cited passage?
 5. What would count as a useful result for a student, fewer rewinds, faster retrieval of a step or fewer missed qualifications?
+
+## Framing addendum
+
+The three studio clips averaged about 8–17% board coverage by the presenter. The two wider shots never crossed 20%. Newtonian mechanics stood out, with 104 of 264 usable frames above 20% and a 53.9% peak. A hand can still hide a crucial symbol in an otherwise clear frame.
+
+The value we want to test is the **complete study pack**. A student should be able to read a clean slide, find the explanation that went with it and replay a spoken exception. Removing the presenter is one step toward that result. We expect a phone held at an angle from a seat to give worse legibility. We will measure one consented phone clip when available. These studio observations remain the original evidence.
+
+The [coordinator defaults](02-plan.md#stage-1-answers) record provisional answers to the five questions above.
