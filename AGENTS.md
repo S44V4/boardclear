@@ -54,6 +54,14 @@ Use Node 24.11.1, npm 11, uv 0.14.0 and CPython 3.11.18. The workspace pins the 
 - Prefer platform-neutral paths and package commands. Avoid shell-specific logic in scripts. Keep media and dependencies outside source directories. Do not mix research requirements into the product lock.
 - Open focused PRs with dependencies, verification, limitations and evidence updates. Use named thresholds with rationale. Baseline changes require independent review.
 
+## Review guidelines
+
+- Flag any logging of frame data, transcripts, audio or user video paths, including exception messages and CI output. Apply [the security checklist](SECURITY.md) to data handling.
+- Flag any change in `packages/boardclear_core` that adds I/O, network access or global state.
+- Flag thresholds and magic numbers unless they have a named constant and a comment explaining the value and units.
+- Flag any pipeline change missing either a synthetic test or a quality metric for the changed behavior.
+- Flag runtime OpenAI calls without a documented model choice and cost estimate, including the assumed usage per lecture.
+
 ## Definition of done
 
 Both OS jobs pass lint, type checks and the relevant tests with frozen installs. Include failure cases and privacy checks. Each new vision step adds synthetic truth and a metric. Report actual quality deltas when a benchmark exists. Verify affected browser flows once available. Review staged paths and logs for secrets and media. Update this guide whenever commands change, and update the stage evidence and effort ledger. Placeholder checks establish tooling only.
