@@ -10,10 +10,10 @@ permissions:
   contents: read
 
 jobs:
-  scaffold:
+  checks:
     name: Checks (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    timeout-minutes: 5
     strategy:
       fail-fast: false
       matrix:
@@ -28,10 +28,20 @@ jobs:
         with:
           version: "0.14.0"
           enable-cache: false
+      - uses: FedericoCarboni/setup-ffmpeg@36c6454b5a2348e7794ba2d82a21506605921e3d # v3
+      - run: ffmpeg -version
+      - run: ffprobe -version
       - run: uv sync --locked --all-packages
       - run: uv run --locked ruff check packages services tests benchmarks
       - run: uv run --locked mypy
       - run: uv run --locked pytest -q
+      - name: Reproduce synthetic baseline and report metrics
+        shell: pwsh
+        run: |
+          uv run --locked boardclear-bench suite --check | Tee-Object -Variable scores
+          $result = $LASTEXITCODE
+          $scores | Add-Content -Encoding utf8 -LiteralPath $env:GITHUB_STEP_SUMMARY
+          exit $result
       - uses: actions/setup-node@v6
         with:
           node-version-file: .node-version

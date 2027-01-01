@@ -2,7 +2,11 @@
 name = "boardclear"
 version = "0.0.0"
 requires-python = "==3.11.18"
-dependencies = []
+dependencies = ["boardclear-core", "boardclear-worker"]
+
+[tool.uv.sources]
+boardclear-core = { workspace = true }
+boardclear-worker = { workspace = true }
 
 [tool.uv]
 package = false
@@ -36,3 +40,7 @@ mypy_path = ["packages/boardclear_core/src", "services/worker/src"]
 testpaths = ["packages/boardclear_core/tests", "services/worker/tests", "tests"]
 pythonpath = ["packages/boardclear_core/src", "services/worker/src"]
 addopts = "--strict-markers --import-mode=importlib"
+
+[[tool.mypy.overrides]]
+module = ["scipy.*"]
+ignore_missing_imports = true

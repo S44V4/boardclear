@@ -1,18 +1,18 @@
 # BoardClear contributor guide
 
-BoardClear aims to turn physical-board lecture recordings into readable slides and grounded timestamped notes. Read [Stage 1](evidence/01-understand.md) for evidence and privacy constraints and [Stage 2](evidence/02-plan.md) for contracts, dependencies and release gates. The current checkout is a planning scaffold. There are no product routes, worker endpoints, implemented vision steps or measured quality baselines yet.
+BoardClear aims to turn physical-board lecture recordings into readable slides and grounded timestamped notes. Read [Stage 1](evidence/01-understand.md) for evidence and privacy constraints and [Stage 2](evidence/02-plan.md) for contracts, dependencies and release gates. Stage 3a implements the synthetic test foundation, decoder and trivial comparison baseline. No viewer or network endpoint is included.
 
 ## Repo map
 
 - `apps/web` owns the mobile Next.js App Router viewer, publisher upload, approval, editing, student share links, static demo and downloads. Tailwind and shadcn/ui are planned for the first web feature PR.
 - `services/worker` owns FastAPI, Docker, FFmpeg, MediaPipe model resources, job lifecycle, AI clients, expiry and exports.
 - `packages/boardclear_core` owns pure typed vision transforms. Read [its local instructions](packages/boardclear_core/AGENTS.md) before making changes.
-- `tests/synthetic` and `tests/fixtures` hold future generator code and small text fixtures. `benchmarks/baselines` holds reviewed numeric baselines once measured. Co-locate unit tests with each workspace.
+- `tests/synthetic` exercises the core generator. `tests/fixtures` reserves space for text fixtures. `benchmarks/baselines.json` holds the frozen numeric control. Co-locate unit tests with each workspace.
 - `research` uses an independent [Stage 1 environment](research/README.md). [Source rights](data/SOURCES.md) govern its samples. `evidence` holds lifecycle records, the effort ledger and existing credited figures. `.github/workflows/ci.yml` runs both OS checks.
 
 ## Commands from the repo root
 
-Use Node 24.11.1, npm 11, uv 0.14.0 and CPython 3.11.18. The workspace pins the runtimes and commits both lockfiles. On Windows use `npm.cmd` in place of `npm` if PowerShell blocks npm.ps1. Before running uv in each shell, select a dedicated environment to preserve the independent Python 3.14 research environment in `.venv`.
+Install FFmpeg and ffprobe on PATH with FFV1 and lavfi support. Use Node 24.11.1, npm 11, uv 0.14.0 and CPython 3.11.18. The workspace pins the runtimes and commits both lockfiles. On Windows use `npm.cmd` in place of `npm` if PowerShell blocks npm.ps1. Before running uv in each shell, select a dedicated environment to preserve the independent Python 3.14 research environment in `.venv`.
 
 | Shell | Set once per session |
 | --- | --- |
@@ -34,14 +34,20 @@ Use Node 24.11.1, npm 11, uv 0.14.0 and CPython 3.11.18. The workspace pins the 
 | Intentional Python dependency change | `uv lock` then `uv sync --locked --all-packages` |
 | Intentional web dependency change | `npm install --package-lock-only` then `npm ci` |
 
-**Reserved commands for the feature milestones.** These entry points do not exist at Stage 2. Implement and verify each on Windows and Linux in its owning PR. Never turn a missing benchmark or empty suite into a passing quality gate.
+### Synthetic benchmark
+
+- `uv run --locked pytest -q tests/synthetic` checks the pure generator.
+- `uv run --locked boardclear-bench suite --check` compares the three scenarios with the frozen control and writes `outputs/benchmark.json`. Use `white`, `green` or `black` instead of `suite` without `--check` for one clip.
+- `uv run --locked boardclear-bench green --seed 17 --save-clips outputs/trial --output outputs/green.json` saves a lossless MKV, truth arrays and recipe. Use a fresh destination.
+- `uv run --locked boardclear-bench outputs/trial/green.mkv --output outputs/replay.json` regenerates the reference from its adjacent truth recipe and checks the decoded RGB and timing. Unpaired real lectures cannot be scored against synthetic truth.
+- Keep generated files in ignored output directories. Do not refresh baseline values in CI. See [the scoring protocol](evidence/03-build.md) before comparing a real stage.
+
+**Reserved commands for the feature milestones.** These entry points are planned for later milestones. Implement and verify each on Windows and Linux in its owning PR. Never turn a missing benchmark or empty suite into a passing quality gate.
 
 | Milestone | Command to provide |
 | --- | --- |
 | Web dev server (F) | `npm run dev --workspace @boardclear/web` |
 | Worker dev server (J) | `uv run --locked uvicorn boardclear_worker.main:app --app-dir services/worker/src --port 8000` |
-| Synthetic suite (D) | `uv run --locked pytest -q tests/synthetic` |
-| Short benchmark (G, R) | `uv run --locked python -m benchmarks.run --suite synthetic --check` |
 | Authorized nightly comparison (Z) | `uv run --locked python -m benchmarks.run --suite real --degraded --check` |
 | Browser demo test (S) | `npm run e2e --workspace @boardclear/web` |
 
