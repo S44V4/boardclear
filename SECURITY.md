@@ -5,8 +5,10 @@ Treat user videos, frames, audio and transcripts as sensitive personal data. A r
 ## Data handling
 
 - Flag any logging of lecture content, transcripts, audio, frame data, user video paths, filenames or model payloads. Check traces, crash dumps, FFmpeg diagnostics, analytics and CI artifacts.
-- Flag any cache, job directory, partial upload, backup or derived artifact retained beyond 24 hours from job reservation. Access and retries must never extend expiry. Require cleanup after cancellation, failure and restart.
+- Flag any cache, job directory, partial upload, backup or private draft retained beyond 24 hours from job reservation. Access and retries must never extend expiry. Require cleanup after cancellation, failure and restart.
 - Flag external transfers of user content except for the [documented, consented OpenAI transcription and notes calls](evidence/02-plan.md#data-and-retention). Only audio chunks may go to transcription and only the minimum authorized text may go to notes. Never send video or frames to a model. Enforce the provider retention gate and never use user data for training.
+
+The only persistent exception is the teacher-approved publication. Serve its cleaned slides, approved notes, metadata and matching PDF until the teacher deletes it. Reject leaked originals, unapproved changes, private paths and direct object links that bypass the active publication check. Flag a deletion that leaves any version accessible.
 
 ## Uploads and worker execution
 
@@ -18,7 +20,7 @@ Treat user videos, frames, audio and transcripts as sensitive personal data. A r
 ## Secrets and job access
 
 - Flag secrets in code, logs, CI output or client bundles. OpenAI keys belong only in worker-side secret configuration. Never put credentials or bearer capabilities in URLs.
-- Flag CORS or authorization changes that permit cross-user access. Require an explicit origin allowlist and authorize each status, preview, range read, download, corner update and delete against that job. Test both unauthorized requests and a valid credential for a different job.
+- Flag CORS or authorization changes that permit cross-user access. Require an explicit origin allowlist and authorize each private status, preview, range read, download, corner update and delete against that job. Test both unauthorized requests and a valid credential for a different job. Anonymous reads must be confined to active approved packs and demo assets.
 
 ## Reporting a vulnerability
 

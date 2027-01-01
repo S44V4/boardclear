@@ -22,6 +22,6 @@ Eight offline research checks passed on the unchanged Stage 1 research files. Th
 | --- | --- | --- | --- | --- |
 | [No code findings](https://github.com/S44V4/boardclear/pull/2#issuecomment-8121482276) | None | No action | [Summary](https://github.com/S44V4/boardclear/pull/2#issuecomment-8121458935) marked code review complete at 13:30:26 UTC with no findings. | [Reviewed c6cf858](https://github.com/S44V4/boardclear/commit/c6cf8587b491a9e5efc015fcc8c9a1d573c2ba5d) |
 
-The later [review guidelines and security policy](https://github.com/S44V4/boardclear/commit/4c9620b) and [coordinator decisions](https://github.com/S44V4/boardclear/commit/9c09a18815a6b237234a7751c05d960229ee9326) were requested separately. They fall outside the reviewed snapshot. [Stage 2 CI](https://github.com/S44V4/boardclear/actions/runs/53177105486) passed on both platforms for the decisions commit.
+The later [review guidelines and security policy](https://github.com/S44V4/boardclear/commit/4c9620b) and [owner decisions](https://github.com/S44V4/boardclear/commit/9c09a18815a6b237234a7751c05d960229ee9326) were requested separately. They fall outside the reviewed snapshot. [Stage 2 CI](https://github.com/S44V4/boardclear/actions/runs/53177105486) passed on both platforms for the decisions commit.
 
 **Total decisions** — 0 accepted, 0 rejected and 0 unresolved findings. The linked commits identify what Codex reviewed. No corrective commits were needed.

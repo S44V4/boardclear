@@ -124,4 +124,12 @@ The three studio clips averaged about 8–17% board coverage by the presenter. T
 
 The value we want to test is the **complete study pack**. A student should be able to read a clean slide, find the explanation that went with it and replay a spoken exception. Removing the presenter is one step toward that result. We expect a phone held at an angle from a seat to give worse legibility. We will measure one consented phone clip when available. These studio observations remain the original evidence.
 
-The [coordinator defaults](02-plan.md#stage-1-answers) record provisional answers to the five questions above.
+The [owner defaults](02-plan.md#stage-1-answers) record provisional answers to the five questions above.
+
+## Owner addendum · 1 January 2027
+
+The primary users are now **teachers and institutions that publish from existing recordings**, including colleges, tuition centres and coaching institutes. They usually control the original files and need to check quality, accuracy and sharing rights before distributing notes. Students generally lack the original file. They read an approved study pack and download its PDF through a public link without logging in. They do not upload.
+
+First validation user: a teacher or institution publishing a study pack from an existing recording. Ask them to check a derivation, correct or remove an unsupported note, approve the slides and confirm the student link exposes only their approved revision. Measure time to a shareable pack and corrections required. Student retrieval remains a secondary outcome.
+
+The teacher reviews privately before publishing. Raw video, extracted audio, frames, transcripts and unpublished work expire within 24 hours. Only the approved publication (cleaned slides, approved notes, PDF and its public metadata) persists until the teacher deletes it. Phone recordings now serve only as consented robustness tests. Earlier observations and questions above describe the original investigation.

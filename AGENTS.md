@@ -4,7 +4,7 @@ BoardClear aims to turn physical-board lecture recordings into readable slides a
 
 ## Repo map
 
-- `apps/web` owns the mobile Next.js App Router viewer, upload, progress, static demo and downloads. Tailwind and shadcn/ui are planned for the first web feature PR.
+- `apps/web` owns the mobile Next.js App Router viewer, publisher upload, approval, editing, student share links, static demo and downloads. Tailwind and shadcn/ui are planned for the first web feature PR.
 - `services/worker` owns FastAPI, Docker, FFmpeg, MediaPipe model resources, job lifecycle, AI clients, expiry and exports.
 - `packages/boardclear_core` owns pure typed vision transforms. Read [its local instructions](packages/boardclear_core/AGENTS.md) before making changes.
 - `tests/synthetic` and `tests/fixtures` hold future generator code and small text fixtures. `benchmarks/baselines` holds reviewed numeric baselines once measured. Co-locate unit tests with each workspace.
@@ -47,7 +47,7 @@ Use Node 24.11.1, npm 11, uv 0.14.0 and CPython 3.11.18. The workspace pins the 
 
 ## Engineering and privacy
 
-- **Privacy rule — never log frame data, transcripts or user video paths.** This includes exceptions, subprocess output, telemetry, CI artifacts and screenshots. Use synthetic fixtures. Do not log raw filenames, bearer tokens or model payloads. Obtain recording and processing consent, never train on user data, keep keys server-side and enforce the 24-hour deletion deadline on inputs and derivatives. Check provider retention before enabling notes.
+- **Privacy rule — never log frame data, transcripts or user video paths.** This includes exceptions, subprocess output, telemetry, CI artifacts and screenshots. Use synthetic fixtures. Do not log raw filenames, bearer tokens or model payloads. Obtain recording and processing consent, never train on user data, keep keys server-side and delete private inputs, intermediates and drafts within 24 hours. Only the approved sanitized publication persists until its teacher deletes it. Check provider retention before enabling notes.
 - **Repository rule — never commit media files.** Keep videos, images, audio, models and generated outputs out of commits. Preserve existing credited evidence. Use manifests, hashes, aggregate metrics and licensed external links. CC BY-NC-SA research samples cannot be relabelled as CC BY-SA. Check license, changes and attribution on every derivative.
 - **Purity rule — boardclear_core has no I/O, network, global state, implicit randomness, model downloads or clock reads.** Pass arrays, source times, immutable configuration, model outputs and explicit prior state. Worker adapters own all effects.
 - Use strict TypeScript and typed Python. Use integer source milliseconds and half-open intervals. Keep unknown regions explicit. No note may cite evidence outside its slide. Reject a bad response, retry once and retain Tier 1 output after a second failure.
